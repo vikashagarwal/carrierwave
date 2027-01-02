@@ -79,7 +79,9 @@ module CarrierWave
 
         def deep_dup
           other = dup
+          other.instance_variable_set(:@options, @options.dup)
           other.instance_variable_set(:@blocks, @blocks.dup)
+          other.instance_variable_set(:@klass, nil)
           other.instance_variable_set(:@mutex, Mutex.new)
           other
         end

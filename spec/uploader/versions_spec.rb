@@ -313,6 +313,13 @@ describe CarrierWave::Uploader do
         expect(@uploader.thumb.store_dir).to eq(public_path('monkey/apache'))
       end
 
+      it "shouldn't affect parent class' version condition" do
+        @child_uploader_class.version :thumb, :if => proc { false }
+
+        expect(@uploader.version_active?(:thumb)).to be true
+        expect(@child_uploader.version_active?(:thumb)).to be false
+      end
+
       it "should respect store_dir in the subclass" do
         @child_uploader_class.class_eval do
           def store_dir
@@ -322,6 +329,17 @@ describe CarrierWave::Uploader do
 
         expect(@uploader.preview.store_dir).to eq(public_path('monkey'))
         expect(@child_uploader.preview.store_dir).to eq(public_path('gorilla'))
+      end
+
+      it "should respect store_dir in a subclass defined after using the parent class' version" do
+        @uploader.preview
+        child_uploader_class = Class.new(@uploader_class) do
+          def store_dir
+            public_path('gorilla')
+          end
+        end
+
+        expect(child_uploader_class.new.preview.store_dir).to eq(public_path('gorilla'))
       end
 
       it "should respect default_url in the subclass" do
